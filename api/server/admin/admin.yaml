@@ -1,0 +1,140 @@
+openapi: 3.0.0
+info:
+  version: 1.0.0
+  title: Shortlink service admin API
+  x-api-identifier: shortlink-admin-api
+paths:
+  /api/admin/v1/shortlink/create:
+    post:
+      operationId: CreateShortlink
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/createShortlinkData"
+      responses:
+        200:
+          description: Successfully created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/shortlink"
+        400:
+          $ref: "#/components/responses/badRequestResponse"
+        401:
+          $ref: "#/components/responses/unauthorizedResponse"
+        403:
+          $ref: "#/components/responses/forbiddenResponse"
+  /api/admin/v1/shortlink/delete:
+    post:
+      operationId: DeleteShortlink
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/deleteShortlinkData"
+      responses:
+        204:
+          description: Successfully deleted
+        400:
+          $ref: "#/components/responses/badRequestResponse"
+        401:
+          $ref: "#/components/responses/unauthorizedResponse"
+        403:
+          $ref: "#/components/responses/forbiddenResponse"
+        404:
+          $ref: "#/components/responses/notFoundResponse"
+components:
+  responses:
+    badRequestResponse:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              code:
+                $ref: "#/components/schemas/badRequestCodes"
+              message:
+                type: string
+            required:
+              - code
+    unauthorizedResponse:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              code:
+                $ref: "#/components/schemas/unauthorizedCodes"
+              message:
+                type: string
+            required:
+              - code
+    forbiddenResponse:
+      description: Forbidden
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              code:
+                type: string
+              message:
+                type: string
+            required:
+              - code
+    notFoundResponse:
+      description: NotFound
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              code:
+                $ref: "#/components/schemas/notFoundCodes"
+            required:
+              - code
+  schemas:
+    createShortlinkData:
+      type: object
+      properties:
+        destination:
+          type: string
+      required:
+        - destination
+    deleteShortlinkData:
+      type: object
+      properties:
+        token:
+          type: string
+      required:
+        - token
+    shortlink:
+      type: object
+      properties:
+        destintaion:
+          type: string
+        token:
+          type: string
+      required:
+        - destintaion
+        - token
+    notFoundCodes:
+      type: string
+      enum:
+        - HostNotFound
+        - TokenNotFound
+    unauthorizedCodes:
+      type: string
+      enum:
+        - InvalidToken
+        - TokenExpired
+    badRequestCodes:
+      type: string
+      enum:
+        - InvalidHost
+        - AlreadyExists
