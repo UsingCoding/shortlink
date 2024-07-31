@@ -34,14 +34,10 @@ func NewErrorsMiddleware() nethttp.StrictHTTPMiddlewareFunc {
 			case common.ErrInvalidHost:
 				return &admin.BadRequestResponseJSONResponse{
 					Code:    admin.InvalidHost,
-					Message: toOpt(err.Error()),
+					Message: err.Error(),
 				}, nil
 			}
 			return nil, err
 		}
 	}
-}
-
-func toOpt[T any](v T) *T {
-	return &v
 }

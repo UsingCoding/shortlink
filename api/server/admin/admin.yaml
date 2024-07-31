@@ -6,46 +6,92 @@ info:
 paths:
   /api/admin/v1/shortlink/create:
     post:
-      operationId: CreateShortlink
+      operationId: CreateShortLink
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/createShortlinkData"
+              $ref: "#/components/schemas/createShortLinkData"
       responses:
         200:
           description: Successfully created
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/shortlink"
+                $ref: "#/components/schemas/shortLink"
         400:
           $ref: "#/components/responses/badRequestResponse"
-        401:
-          $ref: "#/components/responses/unauthorizedResponse"
-        403:
-          $ref: "#/components/responses/forbiddenResponse"
+        404:
+          $ref: "#/components/responses/notFoundResponse"
   /api/admin/v1/shortlink/delete:
     post:
-      operationId: DeleteShortlink
+      operationId: DeleteShortLink
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/deleteShortlinkData"
+              $ref: "#/components/schemas/deleteShortLinkData"
       responses:
         204:
           description: Successfully deleted
         400:
           $ref: "#/components/responses/badRequestResponse"
-        401:
-          $ref: "#/components/responses/unauthorizedResponse"
-        403:
-          $ref: "#/components/responses/forbiddenResponse"
         404:
           $ref: "#/components/responses/notFoundResponse"
+  /api/admin/v1/shortlink/list:
+    get:
+      operationId: ListShortLinks
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/shortLink'
+  /api/admin/v1/host/add:
+    post:
+      operationId: AddHost
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/hostData'
+      responses:
+        204:
+          description: Successfully added
+        400:
+          $ref: "#/components/responses/badRequestResponse"
+  /api/admin/v1/host/remove:
+    post:
+      operationId: RemoveHost
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/hostData'
+      responses:
+        204:
+          description: Successfully added
+        404:
+          $ref: "#/components/responses/notFoundResponse"
+  /api/admin/v1/host/list:
+    get:
+      operationId: ListHosts
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
 components:
   responses:
     badRequestResponse:
@@ -61,32 +107,7 @@ components:
                 type: string
             required:
               - code
-    unauthorizedResponse:
-      description: Unauthorized
-      content:
-        application/json:
-          schema:
-            type: object
-            properties:
-              code:
-                $ref: "#/components/schemas/unauthorizedCodes"
-              message:
-                type: string
-            required:
-              - code
-    forbiddenResponse:
-      description: Forbidden
-      content:
-        application/json:
-          schema:
-            type: object
-            properties:
-              code:
-                type: string
-              message:
-                type: string
-            required:
-              - code
+              - message
     notFoundResponse:
       description: NotFound
       content:
@@ -99,40 +120,42 @@ components:
             required:
               - code
   schemas:
-    createShortlinkData:
+    createShortLinkData:
       type: object
       properties:
         destination:
           type: string
       required:
         - destination
-    deleteShortlinkData:
+    deleteShortLinkData:
       type: object
       properties:
         token:
           type: string
       required:
         - token
-    shortlink:
+    shortLink:
       type: object
       properties:
-        destintaion:
+        destination:
           type: string
         token:
           type: string
       required:
-        - destintaion
+        - destination
         - token
+    hostData:
+      type: object
+      properties:
+        host:
+          type: string
+      required:
+        - host
     notFoundCodes:
       type: string
       enum:
         - HostNotFound
         - TokenNotFound
-    unauthorizedCodes:
-      type: string
-      enum:
-        - InvalidToken
-        - TokenExpired
     badRequestCodes:
       type: string
       enum:

@@ -21,7 +21,7 @@ type server struct {
 	container *infrastructure.DependencyContainer
 }
 
-func (s server) CreateShortlink(ctx context.Context, request admin.CreateShortlinkRequestObject) (admin.CreateShortlinkResponseObject, error) {
+func (s server) CreateShortLink(ctx context.Context, request admin.CreateShortLinkRequestObject) (admin.CreateShortLinkResponseObject, error) {
 	hostCtx, err := s.hostContext(ctx)
 	if err != nil {
 		return nil, err
@@ -30,13 +30,13 @@ func (s server) CreateShortlink(ctx context.Context, request admin.CreateShortli
 	if err != nil {
 		return nil, err
 	}
-	return &admin.CreateShortlink200JSONResponse{
-		Destintaion: request.Body.Destination,
+	return &admin.CreateShortLink200JSONResponse{
+		Destination: request.Body.Destination,
 		Token:       shortLinkToken,
 	}, nil
 }
 
-func (s server) DeleteShortlink(ctx context.Context, request admin.DeleteShortlinkRequestObject) (admin.DeleteShortlinkResponseObject, error) {
+func (s server) DeleteShortLink(ctx context.Context, request admin.DeleteShortLinkRequestObject) (admin.DeleteShortLinkResponseObject, error) {
 	hostCtx, err := s.hostContext(ctx)
 	if err != nil {
 		return nil, err
@@ -45,7 +45,53 @@ func (s server) DeleteShortlink(ctx context.Context, request admin.DeleteShortli
 	if err != nil {
 		return nil, err
 	}
-	return &admin.DeleteShortlink204Response{}, nil
+	return &admin.DeleteShortLink204Response{}, nil
+}
+
+func (s server) ListShortLinks(ctx context.Context, _ admin.ListShortLinksRequestObject) (admin.ListShortLinksResponseObject, error) {
+	hostCtx, err := s.hostContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	shortLinkDTOs, err := s.container.ShortLinkQueryService.ListShortLinks(hostCtx)
+	if err != nil {
+		return nil, err
+	}
+	toAPIShortLinks := func() []admin.ShortLink {
+		shortLinks := make([]admin.ShortLink, 0, len(shortLinkDTOs))
+		for _, shortLinkDTO := range shortLinkDTOs {
+			shortLinks = append(shortLinks, admin.ShortLink{
+				Token:       shortLinkDTO.Token,
+				Destination: shortLinkDTO.Destination,
+			})
+		}
+		return shortLinks
+	}
+	return admin.ListShortLinks200JSONResponse(toAPIShortLinks()), nil
+}
+
+func (s server) AddHost(ctx context.Context, request admin.AddHostRequestObject) (admin.AddHostResponseObject, error) {
+	err := s.container.HostService.AddHost(ctx, request.Body.Host)
+	if err != nil {
+		return nil, err
+	}
+	return &admin.AddHost204Response{}, nil
+}
+
+func (s server) RemoveHost(ctx context.Context, request admin.RemoveHostRequestObject) (admin.RemoveHostResponseObject, error) {
+	err := s.container.HostService.DeleteHost(ctx, request.Body.Host)
+	if err != nil {
+		return nil, err
+	}
+	return &admin.RemoveHost204Response{}, nil
+}
+
+func (s server) ListHosts(ctx context.Context, _ admin.ListHostsRequestObject) (admin.ListHostsResponseObject, error) {
+	hosts, err := s.container.HostService.ListHosts(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return admin.ListHosts200JSONResponse(hosts), nil
 }
 
 func (s server) hostContext(ctx context.Context) (appcontext.HostContext, error) {

@@ -4,6 +4,7 @@ go 1.22.4
 
 require (
 	gitea.xscloud.ru/xscloud/golib v0.1.0
+	github.com/cenkalti/backoff/v4 v4.3.0
 	github.com/getkin/kin-openapi v0.123.0
 	github.com/go-chi/chi/v5 v5.0.11
 	github.com/gorilla/mux v1.8.1

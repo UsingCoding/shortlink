@@ -30,3 +30,26 @@ func (s *shortLinkQueryService) Destination(ctx appcontext.HostContext, token st
 	}
 	return destination, nil
 }
+
+func (s *shortLinkQueryService) ListShortLinks(ctx appcontext.HostContext) ([]query.ShortLinkDTO, error) {
+	const sqlQuery = `SELECT token, destination FROM shortlink WHERE host_id=?`
+	var shortLinks []struct {
+		Token       string `db:"token"`
+		Destination string `db:"destination"`
+	}
+	err := s.client.SelectContext(ctx, &shortLinks, sqlQuery, ctx.HostID())
+	if err != nil {
+		return nil, errors.WithStack(err)
+	}
+	toDTOs := func() []query.ShortLinkDTO {
+		dtos := make([]query.ShortLinkDTO, 0, len(shortLinks))
+		for _, shortLink := range shortLinks {
+			dtos = append(dtos, query.ShortLinkDTO{
+				Token:       shortLink.Token,
+				Destination: shortLink.Destination,
+			})
+		}
+		return dtos
+	}
+	return toDTOs(), nil
+}
