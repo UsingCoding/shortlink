@@ -37,7 +37,7 @@ func (v version1722266132) Up(ctx context.Context) error {
 		    destination_hash BINARY(32) NOT NULL,
 		    token            VARCHAR(8) NOT NULL,
 		    PRIMARY KEY (host_id, shortlink_id),
-		    FOREIGN KEY (host_id) REFERENCES host (host_id),
+		    FOREIGN KEY (host_id) REFERENCES host (host_id) ON DELETE CASCADE,
 		    INDEX              host_destination_idx (host_id, destination_hash),
 		    INDEX              host_token_idx (host_id, token),
 		    INDEX              host_idx (host_id)

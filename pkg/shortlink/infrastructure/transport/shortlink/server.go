@@ -29,9 +29,7 @@ func (s server) ShortLink(ctx context.Context, request shortlink.ShortLinkReques
 	hostCtx, err := s.hostContext(ctx)
 	switch {
 	case errors.Is(err, service.ErrHostNotFound):
-		return &shortlink.ShortLink404JSONResponse{
-			ShortLinkNotFoundResponseJSONResponse: shortlink.ShortLinkNotFoundResponseJSONResponse(err.Error()),
-		}, nil
+		return shortlink.ShortLink404TextResponse(err.Error()), nil
 	case err != nil:
 		return nil, err
 	}
@@ -39,9 +37,7 @@ func (s server) ShortLink(ctx context.Context, request shortlink.ShortLinkReques
 	destination, err := s.container.ShortLinkQueryService.Destination(hostCtx, request.Token)
 	switch {
 	case errors.Is(err, query.ErrShortLinkNotFound):
-		return &shortlink.ShortLink404JSONResponse{
-			ShortLinkNotFoundResponseJSONResponse: shortlink.ShortLinkNotFoundResponseJSONResponse(err.Error()),
-		}, nil
+		return shortlink.ShortLink404TextResponse(err.Error()), nil
 	case err != nil:
 		return nil, err
 	}

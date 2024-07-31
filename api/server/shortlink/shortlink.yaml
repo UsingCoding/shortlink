@@ -29,6 +29,6 @@ components:
     shortLinkNotFoundResponse:
       description: Not found
       content:
-        application/json:
+        text/plain:
           schema:
             type: string
