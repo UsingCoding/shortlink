@@ -1,7 +1,8 @@
 local project = import 'brewkit/project.libsonnet';
 
 local appIDs = [
-    'shortlink'
+    'shortlink',
+    'tests',
 ];
 
 local oapiFiles = [

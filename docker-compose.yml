@@ -2,8 +2,6 @@ services:
   shortlink-db-dev:
     image: "mysql:8.3"
     container_name: shortlink-db-dev
-    ports:
-      - "3306:3306"
     volumes:
       - "shortlink-db-dev:/var/lib/mysql"
     environment:
@@ -13,8 +11,8 @@ services:
       MYSQL_PASSWORD: 12345Q
     healthcheck:
       test: mysql -h127.0.0.1 -uroot -e 'SELECT 1'
-      interval: 1s
-      timeout: 3s
+      interval: 5s
+      timeout: 10s
 
   shortlink-dev:
     container_name: shortlink-dev
@@ -34,5 +32,22 @@ services:
       SHORTLINK_DATABASE_HOST: shortlink-db-dev
       SHORTLINK_DATABASE_NAME: shortlink_db
 
+  tests-dev:
+    container_name: tests-dev
+    image: "tests-dev:latest"
+    build:
+      context: .
+      dockerfile: docker/tests.Dockerfile
+    depends_on:
+      shortlink-db-dev:
+        condition: service_healthy
+    environment:
+      TESTS_SERVICE_BASE_DOMAIN: xscloud.dev
+      TESTS_SERVICE_ADMIN_API_ADDR: http://shortlink-dev:8081
+      TESTS_SERVICE_SHORTLINK_API_ADDR: http://shortlink-dev:8082
+
 volumes:
   shortlink-db-dev:
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
