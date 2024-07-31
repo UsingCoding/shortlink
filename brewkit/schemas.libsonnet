@@ -16,7 +16,7 @@ local copyFrom = std.native('copyFrom');
             // Image with oapi-codegen based on scratch, so there is no shell. Copy into builder image
             copyFrom(
                 images.oapicodegen,
-                "/go/bin/oapi-codegen",
+                "/usr/bin/oapi-codegen",
                 "/usr/local/bin/oapi-codegen"
             )
         ],
