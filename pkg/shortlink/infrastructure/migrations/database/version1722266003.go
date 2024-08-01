@@ -3,10 +3,9 @@ package database
 import (
 	"context"
 
+	"gitea.xscloud.ru/xscloud/golib/pkg/infrastructure/migrator"
 	"gitea.xscloud.ru/xscloud/golib/pkg/infrastructure/mysql"
 	"github.com/pkg/errors"
-
-	"shortlink/pkg/common/infrastructure/migrator"
 )
 
 func NewVersion1722266003(client mysql.ClientContext) migrator.Migration {

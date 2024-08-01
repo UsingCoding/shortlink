@@ -3,7 +3,6 @@ package infrastructure
 import (
 	"gitea.xscloud.ru/xscloud/golib/pkg/infrastructure/mysql"
 
-	"shortlink/pkg/common/infrastructure/mysql/connectionpool"
 	"shortlink/pkg/shortlink/application/query"
 	"shortlink/pkg/shortlink/application/service"
 	"shortlink/pkg/shortlink/infrastructure/config"
@@ -16,7 +15,7 @@ import (
 
 func NewDependencyContainer(
 	client mysql.ClientContext,
-	pool connectionpool.ConnectionPool,
+	pool mysql.ConnectionPool,
 	applicationConfig *config.Config,
 ) (*DependencyContainer, error) {
 	lockableUnitOfWork := unitofwork.NewLockableUnitOfWork(pool)

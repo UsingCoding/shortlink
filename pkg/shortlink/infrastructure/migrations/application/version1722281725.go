@@ -3,7 +3,8 @@ package application
 import (
 	"context"
 
-	"shortlink/pkg/common/infrastructure/migrator"
+	"gitea.xscloud.ru/xscloud/golib/pkg/infrastructure/migrator"
+
 	"shortlink/pkg/shortlink/infrastructure"
 )
 

@@ -1,7 +1,7 @@
 filippo.io/edwards25519 v1.1.0 h1:FNf4tywRC1HmFuKW5xopWpigGjJKiJSV0Cqo0cJWDaA=
 filippo.io/edwards25519 v1.1.0/go.mod h1:BxyFTGdWcka3PhytdK4V28tE5sGfRvvvRV7EaN4VDT4=
-gitea.xscloud.ru/xscloud/golib v0.1.1-0.20240801093706-8014d9f742c9 h1:u+YKOTmRjb3CagrKT5MgGEjdT9M9tnYvnwggxqdI5Bo=
-gitea.xscloud.ru/xscloud/golib v0.1.1-0.20240801093706-8014d9f742c9/go.mod h1:gWnt41i3Ik2wORqEzwf216Ma9q2CaRU3hjUfCkVql0A=
+gitea.xscloud.ru/xscloud/golib v1.0.0 h1:zXXRiTzf8teab1RKyl+0GYOLkxuUvabhtyNKo6KSHbY=
+gitea.xscloud.ru/xscloud/golib v1.0.0/go.mod h1:gWnt41i3Ik2wORqEzwf216Ma9q2CaRU3hjUfCkVql0A=
 github.com/RaveNoX/go-jsoncommentstrip v1.0.0/go.mod h1:78ihd09MekBnJnxpICcwzCMzGrKSKYe4AqU6PDYYpjk=
 github.com/apapsch/go-jsonmerge/v2 v2.0.0 h1:axGnT1gRIfimI7gJifB699GoE/oq+F2MU7Dml6nw9rQ=
 github.com/apapsch/go-jsonmerge/v2 v2.0.0/go.mod h1:lvDnEdqiQrp0O42VQGgmlKpxL1AP2+08jFMw88y4klk=

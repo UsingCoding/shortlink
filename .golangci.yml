@@ -38,8 +38,6 @@ linters:
     - sqlclosecheck
 
 linters-settings:
-  govet:
-    check-shadowing: true
   goimports:
     local-prefixes: shortlink
   gocritic:

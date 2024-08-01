@@ -32,7 +32,7 @@ func main() {
 
 	app := cli.App{
 		Name: appName,
-		Before: func(c *cli.Context) error {
+		Before: func(_ *cli.Context) error {
 			err = healthcheck(config.Service.AdminAPIAddr, time.Second*10)
 			if err != nil {
 				return errors.Wrap(err, "service unhealthy")

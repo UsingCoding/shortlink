@@ -3,7 +3,7 @@ module shortlink
 go 1.22.4
 
 require (
-	gitea.xscloud.ru/xscloud/golib v0.1.1-0.20240801093706-8014d9f742c9
+	gitea.xscloud.ru/xscloud/golib v1.0.0
 	github.com/cenkalti/backoff/v4 v4.3.0
 	github.com/getkin/kin-openapi v0.123.0
 	github.com/go-chi/chi/v5 v5.0.11

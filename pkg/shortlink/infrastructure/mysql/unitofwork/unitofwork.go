@@ -4,38 +4,37 @@ import (
 	"context"
 	"time"
 
-	"shortlink/pkg/common/infrastructure/mysql/connectionpool"
-	"shortlink/pkg/common/infrastructure/mysql/lock"
-	"shortlink/pkg/common/infrastructure/mysql/unitofwork"
+	"gitea.xscloud.ru/xscloud/golib/pkg/infrastructure/mysql"
+
 	appcontext "shortlink/pkg/shortlink/application/context"
 	"shortlink/pkg/shortlink/application/service"
 )
 
-func NewUnitOfWork(pool connectionpool.ConnectionPool) service.UnitOfWork {
+func NewUnitOfWork(pool mysql.ConnectionPool) service.UnitOfWork {
 	return &unitOfWork{
-		uow: unitofwork.NewUnitOfWork(pool, newRepositoryProviderBuilder),
+		uow: mysql.NewUnitOfWork(pool, newRepositoryProviderBuilder),
 	}
 }
 
 type unitOfWork struct {
-	uow unitofwork.UnitOfWork[service.RepositoryProvider]
+	uow mysql.UnitOfWork[service.RepositoryProvider]
 }
 
 func (u unitOfWork) Execute(ctx context.Context, callback func(provider service.RepositoryProvider) error) error {
 	return u.uow.ExecuteWithUnitOfWork(ctx, callback)
 }
 
-func NewLockableUnitOfWork(pool connectionpool.ConnectionPool) service.LockableUnitOfWork {
+func NewLockableUnitOfWork(pool mysql.ConnectionPool) service.LockableUnitOfWork {
 	return &lockableUnitOfWork{
-		uow: unitofwork.NewLockableUnitOfWork(
-			unitofwork.NewUnitOfWork(pool, newRepositoryProviderBuilder),
-			lock.NewLocker(pool),
+		uow: mysql.NewLockableUnitOfWork(
+			mysql.NewUnitOfWork(pool, newRepositoryProviderBuilder),
+			mysql.NewLocker(pool),
 		),
 	}
 }
 
 type lockableUnitOfWork struct {
-	uow unitofwork.LockableUnitOfWork[service.RepositoryProvider]
+	uow mysql.LockableUnitOfWork[service.RepositoryProvider]
 }
 
 func (u lockableUnitOfWork) Execute(ctx appcontext.HostContext, lockName string, callback func(provider service.RepositoryProvider) error) error {

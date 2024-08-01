@@ -5,10 +5,8 @@ import (
 
 	"gitea.xscloud.ru/xscloud/golib/pkg/application/logging"
 	"gitea.xscloud.ru/xscloud/golib/pkg/common/errors"
+	libmigrator "gitea.xscloud.ru/xscloud/golib/pkg/infrastructure/migrator"
 	"gitea.xscloud.ru/xscloud/golib/pkg/infrastructure/mysql"
-
-	libmigrator "shortlink/pkg/common/infrastructure/migrator"
-	"shortlink/pkg/common/infrastructure/mysql/connectionpool"
 )
 
 type MigrationBuilderFunc func(client mysql.ClientContext) libmigrator.Migration
@@ -16,7 +14,7 @@ type ReleaseConnectionFunc func() error
 
 func NewDatabaseMigrator(
 	ctx context.Context,
-	pool connectionpool.ConnectionPool,
+	pool mysql.ConnectionPool,
 	logger logging.Logger,
 ) (migrator libmigrator.Migrator, release ReleaseConnectionFunc, err error) {
 	conn, err2 := pool.TransactionalConnection(ctx)

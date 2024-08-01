@@ -5,9 +5,9 @@ import (
 
 	"gitea.xscloud.ru/xscloud/golib/pkg/application/logging"
 	"gitea.xscloud.ru/xscloud/golib/pkg/common/errors"
+	commonio "gitea.xscloud.ru/xscloud/golib/pkg/common/io"
 	"github.com/urfave/cli/v2"
 
-	commonio "shortlink/pkg/common/io"
 	"shortlink/pkg/shortlink/infrastructure/migrations/application"
 	"shortlink/pkg/shortlink/infrastructure/migrations/database"
 )

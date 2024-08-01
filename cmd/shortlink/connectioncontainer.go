@@ -3,11 +3,9 @@ package main
 import (
 	"fmt"
 
+	commonio "gitea.xscloud.ru/xscloud/golib/pkg/common/io"
 	"gitea.xscloud.ru/xscloud/golib/pkg/infrastructure/mysql"
 	"github.com/pkg/errors"
-
-	"shortlink/pkg/common/infrastructure/mysql/connectionpool"
-	commonio "shortlink/pkg/common/io"
 )
 
 func newConnectionContainer(config *Config) (*connectionContainer, commonio.MultiCloser, error) {
@@ -24,7 +22,7 @@ func newConnectionContainer(config *Config) (*connectionContainer, commonio.Mult
 	}
 	closer.AddCloser(connector)
 
-	connectionFactory := connectionpool.NewConnectionFactory(connector.TransactionalClient())
+	connectionFactory := mysql.NewConnectionPool(connector.TransactionalClient())
 
 	return &connectionContainer{
 		connectionPool: connectionFactory,
@@ -33,7 +31,7 @@ func newConnectionContainer(config *Config) (*connectionContainer, commonio.Mult
 }
 
 type connectionContainer struct {
-	connectionPool connectionpool.ConnectionPool
+	connectionPool mysql.ConnectionPool
 	client         mysql.ClientContext
 }
 
