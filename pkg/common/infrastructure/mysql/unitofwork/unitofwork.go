@@ -7,6 +7,7 @@ import (
 	"gitea.xscloud.ru/xscloud/golib/pkg/common/errors"
 	"gitea.xscloud.ru/xscloud/golib/pkg/infrastructure/mysql"
 	"gitea.xscloud.ru/xscloud/golib/pkg/infrastructure/sharedpool"
+	liberrors "github.com/pkg/errors"
 
 	"shortlink/pkg/common/infrastructure/mysql/connectionpool"
 )
@@ -45,7 +46,9 @@ func NewUnitOfWork[RepositoryProvider any](
 					Transaction: transaction,
 					state:       commit,
 				}
-				return wt, wt.release, nil
+				return wt, func() error {
+					return errors.Join(wt.release(), conn.Close())
+				}, nil
 			},
 		),
 		builder: builder,
@@ -99,11 +102,12 @@ func (wt *wrappedTransaction) Rollback() error {
 }
 
 func (wt *wrappedTransaction) release() error {
+	var err error
 	switch wt.state {
 	case commit:
-		return wt.Transaction.Commit()
+		err = wt.Transaction.Commit()
 	case rollback:
-		return wt.Transaction.Rollback()
+		err = wt.Transaction.Rollback()
 	}
-	return nil
+	return liberrors.WithStack(err)
 }

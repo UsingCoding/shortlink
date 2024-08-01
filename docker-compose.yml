@@ -11,8 +11,8 @@ services:
       MYSQL_PASSWORD: 12345Q
     healthcheck:
       test: mysql -h127.0.0.1 -uroot -e 'SELECT 1'
-      interval: 5s
-      timeout: 10s
+      interval: 10s
+      timeout: 30s
 
   shortlink-dev:
     container_name: shortlink-dev
@@ -38,6 +38,9 @@ services:
     build:
       context: .
       dockerfile: docker/tests.Dockerfile
+    command:
+      - tests
+      - all
     depends_on:
       shortlink-db-dev:
         condition: service_healthy

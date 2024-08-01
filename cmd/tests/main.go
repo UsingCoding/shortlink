@@ -9,13 +9,10 @@ import (
 	"syscall"
 	"time"
 
-	"shortlink/api/server/admin"
-	"shortlink/api/server/shortlink"
-	"shortlink/pkg/tests/api"
-	"shortlink/pkg/tests/testsuite"
-
 	"gitea.xscloud.ru/xscloud/golib/pkg/infrastructure/logging"
 	"github.com/cenkalti/backoff/v4"
+	"github.com/pkg/errors"
+	"github.com/urfave/cli/v2"
 )
 
 const (
@@ -33,32 +30,24 @@ func main() {
 		logger.FatalError(err, "failed to parse envs")
 	}
 
-	err = healthcheck(config.Service.AdminAPIAddr, time.Second*5)
-	if err != nil {
-		logger.FatalError(err, "service unhealthy")
+	app := cli.App{
+		Name: appName,
+		Before: func(c *cli.Context) error {
+			err = healthcheck(config.Service.AdminAPIAddr, time.Second*10)
+			if err != nil {
+				return errors.Wrap(err, "service unhealthy")
+			}
+			return nil
+		},
+		Commands: cli.Commands{
+			tests(logger, config),
+		},
 	}
 
-	adminAPIClient, err := admin.NewClientWithResponses(config.Service.AdminAPIAddr)
+	err = app.RunContext(ctx, os.Args)
 	if err != nil {
-		logger.FatalError(err, "failed to create admin API client")
+		logger.FatalError(err, "application stopped with error")
 	}
-	shortLinkAPIClient, err := shortlink.NewClientWithResponses(
-		config.Service.ShortLinkAPIAddr,
-		shortlink.WithHTTPClient(&http.Client{
-			CheckRedirect: func(_ *http.Request, _ []*http.Request) error {
-				return http.ErrUseLastResponse
-			},
-		}),
-	)
-	if err != nil {
-		logger.FatalError(err, "failed to create short link API client")
-	}
-
-	adminAPI := api.NewAdminAPI(adminAPIClient)
-	shortLinkAPI := api.NewShortLinkAPI(shortLinkAPIClient)
-
-	functionalTests := testsuite.NewFunctionalTests(logger, config.Service.BaseDomain, adminAPI, shortLinkAPI)
-	functionalTests.Run(ctx)
 }
 
 func listenOSTermSignalsContext(ctx context.Context) context.Context {

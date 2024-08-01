@@ -15,8 +15,9 @@ func newConnectionContainer(config *Config) (*connectionContainer, commonio.Mult
 
 	connector := mysql.NewConnector()
 	err := connector.Open(dsn(config.Database), mysql.Config{
-		MaxConnections:     config.Database.MaxConnections,
-		ConnectionLifetime: config.Database.ConnectionTimeout,
+		MaxConnections:        config.Database.MaxConnections,
+		ConnectionMaxLifeTime: config.Database.ConnectionMaxLifeTime,
+		ConnectionMaxIdleTime: config.Database.ConnectionMaxIdleTime,
 	})
 	if err != nil {
 		return nil, nil, errors.WithStack(err)

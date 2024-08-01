@@ -21,12 +21,13 @@ type Service struct {
 }
 
 type Database struct {
-	User              string        `envconfig:"user" required:"true"`
-	Password          string        `envconfig:"password" required:"true"`
-	Host              string        `envconfig:"host" required:"true"`
-	Name              string        `envconfig:"name" required:"true"`
-	MaxConnections    int           `envconfig:"max_connections" default:"20"`
-	ConnectionTimeout time.Duration `envconfig:"connection_timeout" default:"0s"`
+	User                  string        `envconfig:"user" required:"true"`
+	Password              string        `envconfig:"password" required:"true"`
+	Host                  string        `envconfig:"host" required:"true"`
+	Name                  string        `envconfig:"name" required:"true"`
+	MaxConnections        int           `envconfig:"max_connections" default:"20"`
+	ConnectionMaxLifeTime time.Duration `envconfig:"connection_max_life_time" default:"10m"`
+	ConnectionMaxIdleTime time.Duration `envconfig:"connection_max_idle_time" default:"1m"`
 }
 
 func parseEnvs() (*Config, error) {

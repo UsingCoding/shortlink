@@ -5,6 +5,7 @@ import (
 
 	"gitea.xscloud.ru/xscloud/golib/pkg/infrastructure/mysql"
 	"gitea.xscloud.ru/xscloud/golib/pkg/infrastructure/sharedpool"
+	"github.com/pkg/errors"
 )
 
 type ConnectionPool interface {
@@ -17,9 +18,11 @@ func NewConnectionFactory(client mysql.TransactionalClient) ConnectionPool {
 			func(ctx context.Context) (mysql.TransactionalConnection, sharedpool.WrappedValueReleaseFunc, error) {
 				conn, err := client.Connection(ctx)
 				if err != nil {
-					return nil, nil, err
+					return nil, nil, errors.WithStack(err)
 				}
-				return conn, conn.Close, nil
+				return conn, func() error {
+					return errors.WithStack(conn.Close())
+				}, nil
 			},
 		),
 	}

@@ -8,6 +8,7 @@ import (
 	"gitea.xscloud.ru/xscloud/golib/pkg/common/errors"
 	"gitea.xscloud.ru/xscloud/golib/pkg/infrastructure/mysql"
 	"gitea.xscloud.ru/xscloud/golib/pkg/infrastructure/sharedpool"
+	liberrors "github.com/pkg/errors"
 
 	"shortlink/pkg/common/infrastructure/mysql/connectionpool"
 )
@@ -72,7 +73,7 @@ func (wc *wrappedConnection) appendLock(ctx context.Context, lockName string, lo
 	lock := mysql.NewLock(ctx, lockName, lockTimeout, wc)
 	err := lock.Lock()
 	if err != nil {
-		return err
+		return liberrors.WithStack(err)
 	}
 	wc.locks = append(wc.locks, lock)
 	return nil
@@ -81,7 +82,7 @@ func (wc *wrappedConnection) appendLock(ctx context.Context, lockName string, lo
 func (wc *wrappedConnection) release() error {
 	var err error
 	for _, lock := range wc.locks {
-		err = errors.Join(err, lock.Unlock())
+		err = errors.Join(err, liberrors.WithStack(lock.Unlock()))
 	}
 	return errors.Join(err, wc.TransactionalConnection.Close())
 }

@@ -2,31 +2,30 @@ package testsuite
 
 import (
 	"context"
-	stderrors "errors"
 	"fmt"
 	"slices"
 
 	"shortlink/pkg/tests/api"
 
 	"gitea.xscloud.ru/xscloud/golib/pkg/application/logging"
+	"gitea.xscloud.ru/xscloud/golib/pkg/common/errors"
+	liberrors "github.com/pkg/errors"
 )
 
 func NewFunctionalTests(
-	logger logging.MainLogger,
-	baseDomain string,
+	logger logging.Logger,
 	adminAPI api.AdminAPI,
 	shortLinkAPI api.ShortLinkAPI,
 ) *FunctionalTests {
 	return &FunctionalTests{
 		logger:       logger,
-		baseDomain:   baseDomain,
 		adminAPI:     adminAPI,
 		shortLinkAPI: shortLinkAPI,
 	}
 }
 
 type FunctionalTests struct {
-	logger logging.MainLogger
+	logger logging.Logger
 
 	baseDomain string
 
@@ -34,128 +33,108 @@ type FunctionalTests struct {
 	shortLinkAPI api.ShortLinkAPI
 }
 
-func (t FunctionalTests) Run(ctx context.Context) {
-	testCases := map[string]func(ctx context.Context) bool{
-		"Create new short link test case":      t.createNewShortLinkTestCase,
-		"Create existing short link test case": t.createExistingShortLinkTestCase,
-		"Add new host test case":               t.addNewHostTestCase,
+func (t FunctionalTests) Run(ctx context.Context, baseDomain string) error {
+	t.baseDomain = baseDomain
+
+	testCases := map[string]func(ctx context.Context) error{
+		"create new short link test case":      t.createNewShortLinkTestCase,
+		"create existing short link test case": t.createExistingShortLinkTestCase,
+		"add new host test case":               t.addNewHostTestCase,
 	}
 
-	allTestsCompleted := true
-	for testName, testCase := range testCases {
-		t.logger.Info("Running test: ", testName)
-		testCompleted := testCase(ctx)
-		if testCompleted {
-			t.logger.Info("Test completed successfully")
+	var errs []error
+	for name, testCase := range testCases {
+		t.logger.Info("running test case: " + name)
+		if err := testCase(ctx); err != nil {
+			errs = append(errs, liberrors.Wrap(err, name))
+			t.logger.Error(err, "test failed")
 		} else {
-			t.logger.Info("Test failed")
+			t.logger.Info("test complete")
 		}
-		allTestsCompleted = allTestsCompleted && testCompleted
 	}
-	if allTestsCompleted {
-		t.logger.Info("All tests completed")
-	} else {
-		t.logger.FatalError(stderrors.New("tests finished with errors"))
-	}
+
+	return errors.Join(errs...)
 }
 
-func (t FunctionalTests) createNewShortLinkTestCase(ctx context.Context) bool {
+func (t FunctionalTests) createNewShortLinkTestCase(ctx context.Context) (err error) {
 	defer func() {
-		err := t.clearAllShortLinks(ctx, t.baseDomain)
-		if err != nil {
-			t.logger.FatalError(err)
-		}
+		err = errors.Join(err, t.clearAllShortLinks(ctx, t.baseDomain))
 	}()
 
 	const expectedDestination = "example.com"
 	shortLink, err := t.adminAPI.CreateShortLink(ctx, t.baseDomain, expectedDestination)
 	if err != nil {
-		t.logger.Error(err, "Failed to create short link")
-		return false
+		return err
 	}
 	destination, err := t.shortLinkAPI.ShortLink(ctx, t.baseDomain, shortLink.Token)
 	if err != nil {
-		t.logger.Error(err, "Failed to get destination from short link")
-		return false
+		return err
 	}
 
 	if destination != expectedDestination {
-		t.logger.Error(fmt.Errorf("expected destination %s, got %s", expectedDestination, destination))
-		return false
+		return fmt.Errorf("expected %s got %s", expectedDestination, destination)
 	}
-	return true
+	return nil
 }
 
-func (t FunctionalTests) createExistingShortLinkTestCase(ctx context.Context) bool {
+func (t FunctionalTests) createExistingShortLinkTestCase(ctx context.Context) (err error) {
 	defer func() {
-		err := t.clearAllShortLinks(ctx, t.baseDomain)
-		if err != nil {
-			t.logger.FatalError(err)
-		}
+		err = errors.Join(err, t.clearAllShortLinks(ctx, t.baseDomain))
 	}()
 
 	const expectedDestination = "example.com"
 	s1, err := t.adminAPI.CreateShortLink(ctx, t.baseDomain, expectedDestination)
 	if err != nil {
-		t.logger.Error(err, "Failed to create short link")
-		return false
+		return err
 	}
 
 	s2, err := t.adminAPI.CreateShortLink(ctx, t.baseDomain, expectedDestination)
 	if err != nil {
-		t.logger.Error(err, "Failed to create short link")
-		return false
+		return err
 	}
 	if s1.Token != s2.Token {
-		t.logger.Error(fmt.Errorf("expected token %s, got %s", s1.Token, s2.Token))
+		return fmt.Errorf("expected token %s, got %s", s1.Token, s2.Token)
 	}
 
-	return true
+	return nil
 }
 
-func (t FunctionalTests) addNewHostTestCase(ctx context.Context) bool {
+func (t FunctionalTests) addNewHostTestCase(ctx context.Context) error {
 	const newHost = "example.com"
 	err := t.adminAPI.AddHost(ctx, newHost)
 	if err != nil {
-		t.logger.Error(err, "Failed to add new host")
-		return false
+		return err
 	}
 
 	shortLink, err := t.adminAPI.CreateShortLink(ctx, newHost, newHost)
 	if err != nil {
-		t.logger.Error(err, "Failed to create short link")
-		return false
+		return err
 	}
 
 	destination, err := t.shortLinkAPI.ShortLink(ctx, newHost, shortLink.Token)
 	if err != nil {
-		t.logger.Error(err, "Failed to get destination from short link")
-		return false
+		return err
 	}
 
 	if destination != newHost {
-		t.logger.Error(fmt.Errorf("expected destination %s, got %s", newHost, destination))
-		return false
+		return fmt.Errorf("expected destination %s, got %s", newHost, destination)
 	}
 
 	err = t.adminAPI.RemoveHost(ctx, newHost)
 	if err != nil {
-		t.logger.Error(err, "Failed to remove host")
-		return false
+		return err
 	}
 
 	hosts, err := t.adminAPI.ListHosts(ctx)
 	if err != nil {
-		t.logger.Error(err, "Failed to list hosts")
-		return false
+		return err
 	}
 
 	if slices.Contains(hosts, newHost) {
-		t.logger.Error(fmt.Errorf("host %v already exists", newHost))
-		return false
+		return fmt.Errorf("host %v already exists", newHost)
 	}
 
-	return true
+	return nil
 }
 
 func (t FunctionalTests) clearAllShortLinks(ctx context.Context, domain string) error {
