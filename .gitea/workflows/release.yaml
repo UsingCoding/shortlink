@@ -43,7 +43,7 @@ jobs:
         uses: docker/login-action@v3.0.0
         with:
           registry: ${{ env.REGISTRY }}
-          username: ${{ secrets.RELEASE_TOKEN }}
+          username: ${{ secrets.RELEASE_USER }}
           password: ${{ secrets.RELEASE_TOKEN }}
 
       - name: Extract Docker metadata
