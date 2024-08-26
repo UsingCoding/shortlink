@@ -30,7 +30,8 @@ func NewApplicationMigrator(
 		}
 	}()
 
-	factory := libmigrator.NewMigratorFactory("application", conn, logger)
+	l := logger.WithField("migrator", "application")
+	factory := libmigrator.NewMigratorFactory("application", conn, l)
 
 	migrations := make([]libmigrator.Migration, 0, len(builderFunctions))
 	for _, builder := range builderFunctions {

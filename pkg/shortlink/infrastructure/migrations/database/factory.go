@@ -27,7 +27,8 @@ func NewDatabaseMigrator(
 		}
 	}()
 
-	factory := libmigrator.NewMigratorFactory("database", conn, logger)
+	l := logger.WithField("migrator", "database")
+	factory := libmigrator.NewMigratorFactory("database", conn, l)
 
 	migrations := make([]libmigrator.Migration, 0, len(builderFunctions))
 	for _, builder := range builderFunctions {
