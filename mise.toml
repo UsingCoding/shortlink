@@ -1,0 +1,40 @@
+[tools]
+go = "1.22"
+golangci-lint = "1.59.1"
+"go:github.com/deepmap/oapi-codegen/v2/cmd/oapi-codegen" = "v2.1.0"
+
+[tasks.all]
+run = [
+    { task = "generate" },
+    { task = "modules" },
+    { task = "build" },
+    { task = "test" },
+    { task = "lint" },
+]
+
+[tasks.generate]
+run = """
+oapi-codegen -alias-types -generate types,client,chi-server,strict-server,spec api/server/admin/admin.yaml > api/server/admin/admin.yaml.gen.go
+oapi-codegen -alias-types -generate types,client,chi-server,strict-server,spec api/server/shortlink/shortlink.yaml > api/server/shortlink/shortlink.yaml.gen.go
+"""
+
+[tasks.modules]
+run = """
+go mod tidy
+"""
+
+[tasks.build]
+run = """
+go build -o ./bin/shortlink ./cmd/shortlink
+"""
+
+[tasks.test]
+run = """
+go test ./...
+"""
+
+[tasks.lint]
+run = """
+golangci-lint run
+"""
+
