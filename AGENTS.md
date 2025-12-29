@@ -14,6 +14,7 @@ This project follow principle: build is enough to test changes
 
 ## Build, Test, and Development Commands
 Before any operations, setup tools:
+- `mise trust`
 - `mise install`
 
 This repo uses `mise` tasks (see `mise.toml`):
