@@ -13,6 +13,9 @@ This project follow principle: build is enough to test changes
 - `mise run all` - will build whole project and test it
 
 ## Build, Test, and Development Commands
+Before any operations, setup tools:
+- `mise install`
+
 This repo uses `mise` tasks (see `mise.toml`):
 - `mise run generate` — regenerate OpenAPI client/server code.
 - `mise run modules` — run `go mod tidy`.
