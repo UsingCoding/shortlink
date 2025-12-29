@@ -16,6 +16,7 @@ This project follow principle: build is enough to test changes
 Before any operations, setup tools:
 - `mise trust`
 - `mise install`
+- `mise run all` - Build project
 
 This repo uses `mise` tasks (see `mise.toml`):
 - `mise run generate` — regenerate OpenAPI client/server code.
